@@ -1,4 +1,4 @@
-# Operator Report
+# Hazardous and Benign Materials: Detection Summary
 
 ## Current Event
 - Sequence: {{latest_sequence_id}}

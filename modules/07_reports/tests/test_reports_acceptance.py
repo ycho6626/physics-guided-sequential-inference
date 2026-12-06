@@ -702,7 +702,7 @@ def test_validation_rejects_forbidden_phrase(config_copy: dict, tmp_path: Path, 
     paths = _write_inputs(tmp_path, actions=actions, stability=stability, regimes=regimes)
 
     cfg = json.loads(json.dumps(config_copy))
-    cfg["validation"]["forbid_phrases"] = ["operator report"]
+    cfg["validation"]["forbid_phrases"] = ["detection summary"]
 
     with pytest.raises(ValidationError):
         run_reports_pipeline(
