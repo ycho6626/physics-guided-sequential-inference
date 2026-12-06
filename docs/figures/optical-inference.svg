@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="230" viewBox="0 0 1080 230" role="img" aria-labelledby="title desc">
+  <title id="title">From noisy optical spectra to a material-detection recommendation</title>
+  <desc id="desc">Synthetic hazardous and benign spectra feed eight indicators and a spectral score. Wasserstein discriminant analysis projects nine channels into four coordinates. A transport score compares the distributions. A hidden Markov filter uses fixed transitions to track presence. Rank-calibrated thresholds produce hold, rescan or confirm recommendations.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8" fill="#536b80"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="230" rx="14" fill="#f4f7fa"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="22" y="30" font-size="17" font-weight="700" fill="#172d43">Compare distributions, then follow the evidence through time</text>
+    <g fill="#fff" stroke="#cad5df">
+      <rect x="18" y="57" width="154" height="128" rx="8"/>
+      <rect x="196" y="57" width="154" height="128" rx="8"/>
+      <rect x="374" y="57" width="154" height="128" rx="8" fill="#e7f3f1" stroke="#77ada5"/>
+      <rect x="552" y="57" width="154" height="128" rx="8" fill="#e7f3f1" stroke="#77ada5"/>
+      <rect x="730" y="57" width="154" height="128" rx="8"/>
+      <rect x="908" y="57" width="154" height="128" rx="8"/>
+    </g>
+    <g stroke="#536b80" stroke-width="1.5" marker-end="url(#arrow)">
+      <path d="M175 120H190"/><path d="M353 120H368"/><path d="M531 120H546"/>
+      <path d="M709 120H724"/><path d="M887 120H902"/>
+    </g>
+    <g text-anchor="middle" fill="#172d43" font-size="15" font-weight="700">
+      <text x="95" y="84">Optical simulator</text>
+      <text x="273" y="84">Observed features</text>
+      <text x="451" y="84">WDA projection</text>
+      <text x="629" y="84">Transport score</text>
+      <text x="807" y="84">Hidden Markov</text>
+      <text x="807" y="103">filter</text>
+      <text x="985" y="84">Rank thresholds</text>
+    </g>
+    <g text-anchor="middle" fill="#354c60" font-size="14">
+      <text x="95" y="119">Hazardous and</text><text x="95" y="138">benign materials</text><text x="95" y="163">Noisy spectra</text>
+      <text x="273" y="119">Eight indicators</text><text x="273" y="138">+ spectral score</text><text x="273" y="163">Nine channels</text>
+      <text x="451" y="119">Separate training</text><text x="451" y="138">distributions</text><text x="451" y="163">Four coordinates</text>
+      <text x="629" y="119">Match hazardous</text><text x="629" y="138">and benign clouds</text><text x="629" y="163">One frame score</text>
+      <text x="807" y="126">Fixed transitions</text><text x="807" y="151">Target presence</text><text x="807" y="170">through time</text>
+      <text x="985" y="119">HOLD</text><text x="985" y="138">RESCAN</text><text x="985" y="157">CONFIRM</text>
+    </g>
+    <text x="22" y="213" font-size="13" fill="#536b80">Fit on training sequences → fix thresholds on benign calibration sequences → evaluate on held-out sequences</text>
+  </g>
+</svg>

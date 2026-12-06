@@ -1,5 +1,9 @@
 # Experiments PRD (Publication / Validation Pack)
 
+These retained planning documents describe the original alarm experiments. The current reading path
+starts with the [technical note](../../TECHNICAL_OVERVIEW.md) and
+[results appendix](../../docs/OPERATIONAL_BENCHMARK.md); the requirements below are not result claims.
+
 ## Purpose
 This PRD defines **how to evaluate** the full pipeline in a way that is:
 - defensible to safety-critical stakeholders (robustness, operator workload reduction, alarm reliability),

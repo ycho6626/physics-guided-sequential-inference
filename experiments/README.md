@@ -1,10 +1,14 @@
-# Experiments Layer
+# Experiment Commands
 
 ## Purpose
-This directory provides a deterministic, publication-grade evaluation harness for the implemented pipeline:
-`01_simulator -> 02_indicators -> 03_regimes -> 04_embeddings -> 05_stability -> 06_policies -> 07_reports`.
+Start with the [optical detection method](../TECHNICAL_OVERVIEW.md) and
+[results appendix](../docs/OPERATIONAL_BENCHMARK.md). From the repository root,
+`./scripts/run_demo.sh` runs its primary smoke fixture; `--episode` runs the episode fixture.
+The main implementation is
+[`operational_architecture.py`](src/experiment_runner/operational_architecture.py).
 
-It runs offline experiments, baselines, ablations, metrics, plots, and reproducible results bundles.
+The commands below also retain the original alarm/reporting workflow and its calibration,
+baselines, ablations, stress tests and diagnostics. Those are separate from the main benchmark.
 
 ## Current scientific status
 - The separate [operational benchmark](../docs/OPERATIONAL_BENCHMARK.md) implements WDA,
@@ -65,7 +69,7 @@ Explicitly unsupported (recorded deterministically in ablation outputs):
 - Regime histogram vs KDE mode swaps not fully equivalent to upstream production path.
 - Policy confirmable-set changes requiring upstream semantic changes.
 
-## Primary experiment path: split before fit
+## Original alarm workflow: split before fit
 
 `run_corrected_experiment.py` creates the outer sequence split before any learned stage runs. It
 fits Modules 03-05 on outer-train data and evaluates validation/test rows through each module's
@@ -80,7 +84,7 @@ Corrected records disclose both `code_revision` and `working_tree_dirty`, and us
 the run/grid root. Results produced from a dirty tree remain exploratory rather than citation-grade.
 
 ## Commands
-Primary experiment:
+Original alarm experiment:
 ```bash
 python experiments/scripts/run_corrected_experiment.py \
   --config experiments/configs/nominal.yaml \

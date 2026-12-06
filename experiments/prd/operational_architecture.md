@@ -10,12 +10,12 @@ The [primary configuration](../configs/operational_architecture_v1.json) fixes 8
 sequences; the [episode configuration](../configs/operational_architecture_episode_v1.json) fixes
 4,000. Each has its own seeds, sequence partitions, complete training and calibration. The
 episode simulator optionally zeros hazard weights outside known onset/duration windows; it does
-not change the legacy generator when disabled. GB/VX are names for synthetic template shapes,
+not change the legacy generator when disabled. Hazardous and benign materials use synthetic template shapes,
 not validated spectra of real agents.
 
 Outer sequence splitting precedes learned fitting. E1 consumes only sample/sequence IDs,
 timestamps, wavelengths and observed spectra. It uses a fixed simulator-derived target/nuisance
-design, train-estimated diagonal residual covariance, and a joint nonnegative GB/VX cone-GLR.
+design, train-estimated diagonal residual covariance, and a joint nonnegative two-target cone-GLR.
 Its full configuration binding, canonical design and training-overlap guards remain enforced.
 Two-fold sequence cross-fitting supplies training E1 features; held-out features use the full
 training fit. Numerical scoring exclusions retain reasons and are never counted as negatives.

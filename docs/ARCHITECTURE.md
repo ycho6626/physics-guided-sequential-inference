@@ -1,75 +1,60 @@
-# Architecture and Dataflow
+# Code Map and Retained Workflows
 
-## Design Goal
+Start with the [technical note](../TECHNICAL_OVERVIEW.md); the [results appendix](OPERATIONAL_BENCHMARK.md)
+contains the benchmark tables. This page locates the implementation and the work retained alongside it.
 
-The system converts a latent-state inference problem into a deterministic chain of inspectable transformations. Every stage can run independently, validates its inputs, writes explicit artifacts, and fails closed when a contract is violated.
+## Main distribution-comparison method
 
-For observations `y_t = F(z_t, η_t; θ) + ε_t`, inference uses observed measurements, not latent
-`z_t` or nuisance `η_t`. Simulator truth supplies training supervision and controlled evaluation.
-Privileged reference estimators are explicitly separate and are not automatically ceilings.
+| Read in this order | Purpose |
+|---|---|
+| [Demo entry point](../scripts/run_demo.sh) | Run the primary or episode fixture without launching a full study. |
+| [Main runner](../experiments/src/experiment_runner/operational_architecture.py) | Follow feature construction, WDA, transport scoring, filtering, calibration and evaluation in one file. |
+| [Transport solver](../experiments/src/experiment_runner/operational_transport.py) | Inspect the numerical optimization and marginal residual calculation. |
+| [Spectral detector](../experiments/src/experiment_runner/e1_target_detector.py) | Inspect the per-frame generalized likelihood-ratio feature. |
+| [Primary configuration](../experiments/configs/operational_architecture_v1.json) · [episode configuration](../experiments/configs/operational_architecture_episode_v1.json) | Inspect the recorded populations, seeds, methods and comparison arms. |
+| [Numerical tests](../experiments/tests/test_operational_numerics.py) · [architecture tests](../experiments/tests/test_operational_architecture.py) | Check the mathematical core and complete authored fixtures. |
 
-## End-to-End Dataflow
+The numerical functions, seed namespaces and frozen study configurations have not been moved or
+renamed for presentation. Historical aggregate results remain in
+[`docs/results/operational_benchmark.json`](results/operational_benchmark.json).
 
-| Stage | Input | Core operation | Principal output |
-|---|---|---|---|
-| 1. Simulator | physical priors + seed | Beer–Lambert-style forward model, nuisance and noise | spectra + latent variables |
-| 2. Indicators | spectra | fixed interpretable features | indicator vectors |
-| 3. Regimes | indicator vectors | distance-quantile scoring + transport diagnostic | regime label + risk score |
-| 4. Embeddings | indicators/regimes | train-fitted representation with frozen apply | embedding + reconstruction diagnostics |
-| 5. Stability | ordered observations | HMM and persistence estimation | state probabilities + duration estimates |
-| 6. Policy | risk and stability | deterministic rules | `HOLD`, `RESCAN`, or `CONFIRM` + reason codes |
-| 7. Reports | structured decisions | schema validation + templates | decision and review summaries |
+## Original alarm and reporting workflow
 
-The corrected experiment runner forms the outer split first, invokes each fit stage through its
-public CLI on outer-train data, and invokes frozen-apply CLIs on held-out splits. It does not import
-private state across module boundaries. The historical runner is isolated behind an explicit
-leaky-reproduction flag.
+This path remains implemented and tested. Its distance-defined regimes and neural embedding are
+different from the main method's WDA projection and transport score.
 
-## Evaluation Plane
+| Implementation | Role |
+|---|---|
+| [Simulator](../modules/01_simulator/README.md) | Synthetic hazardous and benign optical spectra. |
+| [Indicators](../modules/02_indicators/README.md) | Eight spectral summaries. |
+| [Regimes](../modules/03_regimes/README.md) | Hazard-referenced distance quantiles; transport diagnostic. |
+| [Embedding](../modules/04_embeddings/README.md) | Supervised neural representation of regime labels and scores. |
+| [Alarm stability](../modules/05_stability/README.md) | Four-state HMM and time to exit a confirmable state set. |
+| [Policy](../modules/06_policies/README.md) | Persistence, hysteresis, cooldown and reason-coded recommendations. |
+| [Reports](../modules/07_reports/README.md) | Template-based detection and review summaries for hazardous and benign materials. |
 
-The [operational benchmark](OPERATIONAL_BENCHMARK.md) is a separate path: observed indicators
-and a spectral cone-GLR score feed WDA, a decision-bearing transport coordinate, a supervised
-two-state filter, and calibrated policy. It does not replace the demonstrator above or reuse its
-persistence gates. Its simulator episode extension supplies onset/activity truth. Reporting
-bands never feed back into decisions. See the [implementation contract](../experiments/prd/operational_architecture.md).
+`./scripts/run_demo.sh --legacy` runs the corrected alarm experiment. The
+[reporting README](../modules/07_reports/README.md) retains the standalone report command and its
+required alarm-output inputs. Artifact names and configuration keys remain compatible.
 
-The pipeline's evaluation layer is intentionally separate from model execution:
+The [experiment command reference](../experiments/README.md) retains baselines, ablations,
+calibration, diagnostics, stress scenarios and reporting. New evaluation of the original workflow
+uses [split-before-fit orchestration](../experiments/src/experiment_runner/corrected.py).
+The earlier fit-before-split path requires `--allow-leaky-historical` and is for reproduction only.
+The [validation history](VALIDATION.md) explains the difference.
 
-- **Split policy:** stable SHA-256 buckets assign a sample or complete sequence to train, validation, or test.
-- **Leakage checks:** a sequence cannot appear in multiple splits, and fit artifacts must be invariant to held-out perturbation, relabelling, and removal.
-- **Baselines:** naive classification, hysteresis, n-of-m, CUSUM/EWMA, and an unstructured HMM.
-- **Ablations:** remove regime, embedding, temporal, or policy components without changing the data split.
-- **Stress sets:** apply flicker and degradation scenarios with explicit severity.
-- **Acceptance:** emit pass/fail/evaluable records with explanations; missing evidence is not a pass.
-- **Separability audit:** test whether the measurement and intermediate representations contain usable signal before attributing failure to a downstream model.
+The intermediate [representation/temporal comparison](../experiments/src/experiment_runner/representation_temporal.py)
+also stays: it crosses raw indicators versus the original embedding with mixture versus HMM
+readouts. It is not the WDA comparison.
 
-## Reproducibility Contract
+## Separate calibrated case study
 
-A run records:
+[Case-study results](CASE_STUDY.md) distinguish band-ratio recovery given presence from detection.
 
-- validated configuration and semantic hash;
-- explicit seed and split manifest;
-- source code revision when available;
-- input and output artifact hashes;
-- Python and core package versions;
-- commands and module logs.
+- [Recovery probe](../experiments/src/experiment_runner/redesign/calibrated_instrument_benchmark.py)
+- [Detection probe](../experiments/src/experiment_runner/redesign/calibrated_detection_probe.py)
+- [Calibration and null-control tests](../experiments/tests/test_calibrated_case_study.py)
 
-Time-based identifiers may vary; result-bearing arrays, tables, and decisions are deterministic for the same inputs, configuration, seed, and code.
-
-## Fail-Closed Behavior
-
-Examples of conditions that stop or downgrade a result:
-
-- unknown configuration keys or invalid physical ranges;
-- missing or duplicated sample IDs;
-- sequence leakage across splits;
-- a requested baseline or ablation built from a different split/config;
-- insufficient class or event support for a metric;
-- missing stress scenarios required by an acceptance criterion;
-- an oracle-only result presented as realizable.
-
-This behavior is deliberate: the output is an auditable scientific conclusion, not merely a completed program run.
-
-## Human-in-the-Loop Boundary
-
-The policy and report stages produce decision-support artifacts only. They do not actuate hardware or perform autonomous interventions. Reports are template-first and validate structured inputs before rendering.
+The original planning references remain beside the implementation. Their algorithm, configuration
+and interface details are still available through the linked component READMEs. All workflows
+and their tests are retained.

@@ -1,5 +1,9 @@
 # 00. Overview
 
+This is the retained planning reference for the original alarm/reporting workflow, not the main
+research result. Its goals below are requirements, not achieved performance claims. Start with the
+[technical note](../TECHNICAL_OVERVIEW.md) for the implemented distribution-comparison method.
+
 ## Objective
 Develop a software-only, physics-guided framework that **improves trust and operator usability**
 of optical detection for chemical/biological hazards by reducing transient false alarms and by

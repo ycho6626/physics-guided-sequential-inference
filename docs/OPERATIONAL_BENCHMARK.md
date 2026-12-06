@@ -1,21 +1,12 @@
-# Operational OT, Representation and Temporal Inference
+# Results Appendix: Optical Material Detection
 
 ## Question and implementation
 
-Does a specified, decision-bearing OT/representation/filter chain improve held-out sequence
-discrimination over simpler controls on the same observations? A separate episode population
-also asks about onset detection and future active-frame occupancy.
-
-The chain is **eight indicators + an E1 spectral cone-GLR → train-only whitening → WDA projection
-→ centered entropic transport coordinate → supervised two-state filter → calibrated policy**.
-OT enters both WDA's objective and the final evidence coordinate. This is a new empirical
-construction, not the original demonstrator's Mahalanobis-quantile regimes or its diagnostic W2.
-It also adds a raw-spectrum-derived channel absent from that original architecture.
-
-The [implementation contract](../experiments/prd/operational_architecture.md) specifies the
-methods, controls, numerical certificate and artifact interfaces. All data are synthetic. Template
-names GB/VX identify configured Gaussian shapes, not validated real-agent spectra. Results do
-not establish sensing capability or authorize physical deployment.
+Can distribution comparison improve detection of hazardous materials from noisy optical spectra?
+The [technical note](../TECHNICAL_OVERVIEW.md) explains the full method and defines each control.
+This appendix keeps the published tables together. The primary population tests sequence
+discrimination; the episode population adds known onset and duration for timing and expected
+future active-frame evaluation, including re-entry.
 
 The preceding representation/temporal factorial comparison is also available in
 [`representation_temporal.py`](../experiments/src/experiment_runner/representation_temporal.py):
@@ -41,9 +32,9 @@ calibration sets. Each sequence has ten frames. Paired comparisons use 764 prima
 | S0 | 0.5354 [0.4922, 0.5750] | 0.5417 [0.4864, 0.5959] |
 | D′ | 0.5178 [0.4759, 0.5601] | Not in episode design |
 
-−OT retains WDA; −REP retains the nine-channel input with its declared refitting differences;
-−TEMP shares CAND's fitted evidence but removes switching. S1 is the simpler nine-channel
-independent-coupling method; S0 sums E1 scores; D′ uses the shipped embedding and HMM readouts.
+The −OT control is **without the transport score**, not without all transport-based learning:
+it retains Wasserstein discriminant analysis. The [comparison table](../TECHNICAL_OVERVIEW.md#7-how-the-work-was-tested)
+specifies the changes in every arm.
 
 | CAND minus control | Primary paired AUROC difference [95% interval] | Episode paired difference [95% interval] |
 |---|---|---|
@@ -93,7 +84,7 @@ does not establish observation-informed persistence: the shared horizon and term
 contribute structure, and no time-only comparator was evaluated. Nor was that structure shown
 to explain the entire correlation.
 
-## Interpretation
+## Interpretation and limits
 
 Operational dependency is established; empirical advantage is not. Further architecture investment
 on this benchmark is paused. Weak observable evidence, model misspecification, finite-sample
@@ -105,6 +96,18 @@ intervals. They are pointwise and conditional on each fitted deployment/calibrat
 retraining and seed variability. The two populations are not independent retraining replications
 of one identical population law. No universal conclusion about OT, representations or HMMs follows.
 The [calibrated case study](CASE_STUDY.md) remains a separate generator and estimand.
+
+All spectra are synthetic. The hazardous and benign material templates are configured Gaussian
+shapes, not validated material measurements. These results do not establish field sensing
+performance. The filter uses fixed transition probabilities; its remaining-active-frame forecast
+includes re-entry and does not estimate uninterrupted dwell time. Recommendations require human
+review and do not actuate hardware.
+
+The original alarm workflow remains implemented with its stress tests, ablations and reporting.
+Its earlier corrected battery had 18 test events against a minimum of 20 and remains
+**INCONCLUSIVE / UNDERPOWERED**. Its policy-generated events and duration targets are not the
+episode truth used here. The [validation history](VALIDATION.md) records that result and the
+fit-before-split correction; neither is presented as success by the newer method.
 
 ## Reproduction and provenance
 
@@ -125,6 +128,26 @@ and WDA steps, not the declared arm matrix. Its outputs validate execution, not 
 performance. `--execute` instead runs the selected frozen study population once and may take hours.
 No full study was rerun for this public port. `--reuse-training` requires a compatible complete
 preparation bundle; no historical preparation is distributed or silently downloaded.
+
+The public entry point runs these same fixtures:
+
+```bash
+./scripts/run_demo.sh --out runs/primary-fixture
+./scripts/run_demo.sh --episode --out runs/episode-fixture
+```
+
+Run the complete test suites, including slow integration tests, from the repository root:
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+(
+  set -e
+  for module in modules/*; do
+    (cd "$module" && PYTHONPATH=src ../../.venv/bin/python -m pytest -q)
+  done
+  (cd experiments && ../.venv/bin/python -m pytest -q)
+)
+```
 
 For an episode bundle generated locally, paired secondary reporting needs no refit or rescoring:
 

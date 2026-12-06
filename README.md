@@ -4,145 +4,83 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](https://www.python.org/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-A deterministic reference implementation for sequential inference from noisy, nuisance-corrupted physical measurements.
+**Can hazardous materials be detected from noisy optical spectra?** A spectrum records light intensity
+across wavelengths. This project simulates spectra of hazardous and benign materials, compares their
+distributions, and follows the evidence through time.
 
-The system treats a measurement as
+## What was built
 
-$$
-y_t = \mathcal{F}(z_t, \eta_t; \theta) + \varepsilon_t,
-$$
+A physics-based Monte Carlo simulator draws concentrations, mixtures and measurement conditions to
+produce sequences of optical spectra. Wasserstein discriminant analysis learns a projection to
+emphasize differences between hazardous and benign training distributions. Entropic optimal transport matches those
+distributions to construct a score for each new spectrum. A hidden Markov filter tracks target
+presence with fixed transition probabilities, then calibrated thresholds produce HOLD, RESCAN or
+CONFIRM recommendations.
 
-where `z_t` is the latent state of interest, `η_t` contains structured nuisance variables, `θ` fixes the forward model, and `ε_t` is stochastic noise. The implementation separates four questions that are often conflated: whether the measurement preserves the estimand, whether a realizable estimator can recover it, whether temporal evidence is stable, and whether the evidence supports an action at a fixed error rate.
+![Optical inference: synthetic spectra → eight indicators and a spectral score → Wasserstein discriminant projection → transport score → fixed-transition hidden Markov filter → calibrated recommendations.](docs/figures/optical-inference.svg)
 
-## Computational Structure
+The filter also predicts the **expected number of future active frames, including re-entry**.
+This is not an estimate of uninterrupted hazard duration.
 
-The original modular demonstrator remains available. A separate evaluated redesign makes OT
-decision-bearing; its methods and controls are described under [Architecture Validation](#architecture-validation).
+## What was found
 
-| Stage | Method | Output |
-|---|---|---|
-| Forward model | Beer–Lambert-style simulation with explicit nuisance and noise | spectra and latent truth |
-| Feature map | fixed interpretable indicators | low-dimensional observations |
-| Regime scoring | class-conditional distances and quantile boundaries; transport diagnostic | regime scores, labels, and fit diagnostics |
-| Representation | train-fitted embedding with frozen held-out apply | latent coordinates and reconstruction diagnostics |
-| State estimation | constrained hidden Markov model | filtered state probabilities and persistence |
-| Decision | deterministic hysteresis and evidence rules | `HOLD`, `RESCAN`, `CONFIRM` plus reason codes |
-| Evaluation | baselines, ablations, stress tests, bootstrap intervals | fail-closed acceptance records |
+On the shared test sets of the primary and episode benchmarks, **every arm reached an AUROC of only
+0.52–0.56, rounded to two decimal places: no method separated hazardous and benign materials well.**
+AUROC measures ranking discrimination; 0.5 is chance ranking and 1 is perfect ranking.
 
-Modules communicate through validated JSON, Parquet, and NPZ artifacts. They do not share private in-memory state. A run is determined by its configuration, seed, split manifest, input hashes, and code revision.
+The full method had no demonstrated AUROC advantage over versions without the transport score,
+without the discriminant projection or without Markov switching, nor over a simple sum of per-frame
+generalized likelihood-ratio scores, which compare spectral fits with and without target templates.
+The version **without the transport score retains Wasserstein
+discriminant analysis**. All timing-capable methods detected the same one of 98 eligible episodes.
 
-## Statistical Contract
+A separate simulation study recovered the strength ratio of two spectral bands of a material known
+to be present. Two repeat runs pass every frozen recovery and shortcut check; the
+[case study](docs/CASE_STUDY.md#recovery-reproduction) compares their values with the original published
+summary. Its tested detectors without
+privileged knowledge did not reach 95% detection power. An interferent is another material with an
+overlapping spectral contribution. An oracle given the true per-sample
+interferent reached 95% power at dose 0.30; this does not show what a detector without that knowledge
+could achieve.
 
-- Sequence-level SHA-256 partitioning prevents observations from the same trajectory crossing splits.
-- The primary experiment runner creates the outer split before fitting Modules 03–05 and applies frozen artifacts to validation/test data.
-- The historical fit-before-split runner is retained only behind an explicit opt-in and is not valid for new evaluations.
-- Baselines and ablations reuse the same split and configuration provenance.
-- Acceptance records distinguish `pass`, `fail`, and `unevaluable`; missing support cannot become a pass.
-- Privileged-reference calculations are excluded from realizable verdicts; calling one a performance bound requires a separate optimality or bounding argument.
-- Separability checks measure what specified estimators extract; their failure alone does not prove the observation channel lacks information.
+The [results appendix](docs/OPERATIONAL_BENCHMARK.md) contains the tables, uncertainty and limits.
+The [case study](docs/CASE_STUDY.md) explains the separate parameter-recovery experiment.
 
-See [`TECHNICAL_OVERVIEW.md`](TECHNICAL_OVERVIEW.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the estimands, algorithms, and dataflow.
+## Run it
 
-## Architecture Validation
-
-An implementation audit found that the original transport value was diagnostic rather than
-decision-bearing, and that the original experiment runner fit learned stages before creating the
-outer split. The current implementation states the regime score directly, rejects unusable
-Sinkhorn computations, and enforces fit/frozen-apply boundaries through regression tests.
-
-The earlier corrected battery remains `INCONCLUSIVE / UNDERPOWERED`. Later work evaluated a
-separate, fully operational chain:
-
-**eight indicators + spectral cone-GLR → Wasserstein discriminant projection → entropic OT
-coordinate → supervised two-state filter → rank-calibrated repeated-look policy.**
-
-| Benchmark | Shared eligible test sequences | CAND AUROC (95% interval) | Comparison |
-|---|---:|---|---|
-| Constant-composition, 8,000 sequences | 764 | 0.5346 [0.4954, 0.5761] | All six paired AUROC intervals include zero |
-| Onset/duration episodes, 4,000 sequences | 386 | 0.5552 [0.4994, 0.6082] | All four paired AUROC intervals include zero |
-
-The chain is executable and OT changes its evidence score, but **no advantage over the prescribed
-controls was demonstrated at this precision**. Each timing-capable arm detected the same one of
-98 eligible episodes. These results neither establish equivalence nor rule out other OT,
-representation-learning, or temporal methods. Intervals condition on the fitted models and
-calibration, not retraining uncertainty.
-
-See [benchmark methods and results](docs/OPERATIONAL_BENCHMARK.md),
-[machine-readable aggregates](docs/results/operational_benchmark.json), and
-[validation scope](docs/VALIDATION.md). The calibrated case study below uses a different generator
-and estimand; its conclusions are not inferred from these architecture experiments.
-
-## Case Study
-
-The included synthetic optical case study asks whether a calibrated multi-frame measurement can recover a two-band latent ratio under a co-located interferent, and whether the same data support present/absent detection.
-
-- **Conditional parameter recovery:** on the registered trilinear stratum, the realizable estimator recovers the latent ratio with slope `0.974–0.985` and RMSE `0.126–0.178` against a frozen `0.30` limit.
-- **Detection:** at false-positive rate `α = 0.05`, the tested realizable detectors do not attain 95% power under near-collinear interference, although an oracle does.
-
-These are different estimands and are reported separately. The result is not converted into an unconditional capability claim. See [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md).
-
-## Inspect the Implementation
-
-1. Split-before-fit orchestration: [`experiments/src/experiment_runner/corrected.py`](experiments/src/experiment_runner/corrected.py)
-2. Deterministic data partitioning: [`experiments/src/experiment_runner/dataset.py`](experiments/src/experiment_runner/dataset.py)
-3. Frozen regime application: [`modules/03_regimes/src/semgen/regimes/pipeline.py`](modules/03_regimes/src/semgen/regimes/pipeline.py)
-4. Frozen embedding application: [`modules/04_embeddings/src/semgen/embeddings/pipeline.py`](modules/04_embeddings/src/semgen/embeddings/pipeline.py)
-5. Fail-closed criteria: [`experiments/src/experiment_runner/acceptance.py`](experiments/src/experiment_runner/acceptance.py)
-6. Separability diagnostics: [`experiments/src/experiment_runner/separability.py`](experiments/src/experiment_runner/separability.py)
-7. Calibrated recovery probe: [`experiments/src/experiment_runner/redesign/calibrated_instrument_benchmark.py`](experiments/src/experiment_runner/redesign/calibrated_instrument_benchmark.py)
-8. Detection ceiling probe: [`experiments/src/experiment_runner/redesign/calibrated_detection_probe.py`](experiments/src/experiment_runner/redesign/calibrated_detection_probe.py)
-9. Operational OT/WDA/filter benchmark: [`experiments/src/experiment_runner/operational_architecture.py`](experiments/src/experiment_runner/operational_architecture.py)
-10. Certified numerical solver: [`experiments/src/experiment_runner/operational_transport.py`](experiments/src/experiment_runner/operational_transport.py)
-
-## Run
-
-Requirements: Python 3.11 or 3.12 and a Unix-like shell.
+Use Python 3.11 or 3.12 and a Unix-like shell:
 
 ```bash
 ./scripts/bootstrap.sh
 ./scripts/run_demo.sh
 ```
 
-The demo writes corrected metrics, configuration snapshots, split assignments, learned artifacts,
-logs, and manifests to `artifacts/demo/`.
-
-Exercise the new operational chain on bounded authored fixtures (not study populations):
-
-```bash
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-.venv/bin/python -m experiment_runner.operational_architecture \
-  --out runs/operational-smoke --smoke
-```
-
-Use a fresh output directory. Both primary and episode smoke paths are covered by tests; full
-population commands are deliberately separate and can take hours. See the
-[reproduction instructions](docs/OPERATIONAL_BENCHMARK.md#reproduction-and-provenance).
-
-Run all retained tests:
+The default runs the full inference chain on a small authored fixture and writes scores, fitted
+models, calibration and summaries to `runs/demo-primary/`.
+It checks execution, not the published benchmark result.
 
 ```bash
+./scripts/run_demo.sh --episode --out runs/demo-episode
+./scripts/run_demo.sh --legacy --out runs/demo-legacy
 ./scripts/test_all.sh
 ```
 
-## Repository Map
+Choose a fresh output directory for each run; existing results are never removed. The episode demo
+adds onset and duration truth. The legacy demo retains the original alarm workflow; its report
+commands remain available in the [code map](docs/ARCHITECTURE.md#original-alarm-and-reporting-workflow).
+The test script runs the routine suite; the [appendix](docs/OPERATIONAL_BENCHMARK.md#reproduction-and-provenance)
+also gives the full-suite commands and explains why the historical benchmark cannot be reproduced
+from its public aggregate alone.
 
-| Path | Contents |
-|---|---|
-| `modules/01_simulator` | stochastic physical forward model |
-| `modules/02_indicators` | deterministic indicator extraction |
-| `modules/03_regimes` | distance-quantile regime scoring and transport diagnostics |
-| `modules/04_embeddings` | learned representation with frozen apply and diagnostics |
-| `modules/05_stability` | HMM state inference and persistence |
-| `modules/06_policies` | reason-coded sequential decisions |
-| `modules/07_reports` | schema-validated report generation |
-| `experiments` | orchestration, calibration, baselines, ablations, and probes |
-| `prd` | executable requirements and acceptance criteria |
-| `docs` | architecture, validation, case study, and repository boundary |
+## Read the method
 
-## Boundary
+- [Technical note](TECHNICAL_OVERVIEW.md): intuition, equations and purpose for each stage, followed
+  by the controls and validation work.
+- [Results appendix](docs/OPERATIONAL_BENCHMARK.md): primary and episode tables, provenance and limits;
+  [unchanged machine-readable results](docs/results/operational_benchmark.json).
+- [Code map](docs/ARCHITECTURE.md): the main runner, original alarm/reporting workflow and separate
+  case-study implementation.
 
-This repository contains synthetic/offline methods and public-safe fixtures. It excludes licensed measurements, generated runs, manuscript source, abandoned branches, and unfinished held-out studies. It does not establish field performance or authorize autonomous decisions. See [`docs/SCOPE.md`](docs/SCOPE.md).
+This repository is a public reconstruction of research I conducted during my mandatory military service, using only synthetic optical spectra.
 
-## License
-
-Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+[Repository scope](docs/SCOPE.md) · [Apache-2.0 license](LICENSE) · [Notice](NOTICE)
