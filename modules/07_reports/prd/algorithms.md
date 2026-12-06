@@ -25,12 +25,12 @@
 - Required fields from config are validated before render success.
 
 ## 4) Report tiers
-### Operator report
+### Detection summary for hazardous and benign materials
 - concise, action-oriented
 - latest event focus with key stability/risk values
 - reason-code and transition-alert rationale
 
-### Supervisory report (`report_commander.md`)
+### Review summary for hazardous and benign materials (`report_commander.md`)
 - broader situation summary over full table
 - latest recommendation and rationale
 - deterministic caution/follow-up text from upstream action/state

@@ -13,8 +13,8 @@
 - No speculative or advisory language beyond policy.
 
 ## D. Completeness
-- Operator report fits on one page.
-- Supervisory report (`report_commander.md`) includes rationale section.
+- Detection summary for hazardous and benign materials fits on one page.
+- Review summary (`report_commander.md`) includes rationale for hazardous and benign material decisions.
 
 ## E. Traceability
 - Audit report references hashes of all inputs.
