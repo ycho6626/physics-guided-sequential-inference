@@ -19,7 +19,6 @@ The realizable pipeline combines calibrated illumination, blind multi-frame fact
 truth-free cross-family component selection. On the genuinely trilinear stratum, averaged over
 three seeds, the slope ranged over `0.974–0.985` and the RMSE over `0.126–0.178` across all 18 tested
 settings: two calibration grades, three fixed calibration biases and 150, 250 or 400 families.
-These are ranges of setting-wise seed averages, not ranges over individual seeds.
 
 Every seed passed the slope, RMSE, invalid-ratio, merged-component and recovery-versus-wrong-family
 checks in every setting. No recovered ratio was invalid. The verdict counts only settings with
@@ -30,45 +29,10 @@ The result remained stable across the tested Gaussian width-difference family th
 
 ### Recovery reproduction
 
-Two repeat runs on December 7, 2026 used the unchanged numerical functions. Each evaluated all
-36 combinations of seeds 1, 2 and 3, family counts 250 and 400, laboratory and field calibration,
-and fixed calibration biases of zero or plus/minus two standard deviations. Recomputing the six
-150-family settings completed the 18-setting summary. No parameter was tuned.
-
-| Summary | Families | Slope range | RMSE range |
-|---|---|---:|---:|
-| Published range of three-seed means across all 18 settings | 150, 250, 400 | 0.974–0.985 | 0.126–0.178 |
-| Reproduced range of three-seed means across all 18 settings | 150, 250, 400 | 0.97365–0.98548 | 0.12638–0.17759 |
-| Repeat 1, range across 36 individual-seed cells | 250, 400 | 0.954380–1.001727 | 0.108837–0.186910 |
-| Repeat 2, range across 36 individual-seed cells | 250, 400 | 0.954380–1.001727 | 0.108837–0.186910 |
-
-The published ranges reproduce to their stated precision: the previous comparison mixed
-individual-seed extrema in the powered settings with seed averages across the full grid.
-
-Within the 12 powered settings, every seed passes every frozen check, not just an average:
-
-| Check | Frozen requirement | Worst value across both repeats |
-|---|---|---:|
-| Recovery slope | 0.85 to 1.15 | 0.954380 to 1.001727 |
-| Absolute RMSE | At most 0.30 | 0.186910 |
-| Invalid recovered ratios | At most 5% | 0% |
-| Merged-component slope | At most 0.75 | 0.488016 |
-| Wrong-family null 95th percentile | Below 0.15 | 0.124078 |
-| Recovery exceeds wrong-family null | Required in every cell | 36/36 cells in each repeat |
-
-All 108 saved truth, recovered-ratio and merged-control arrays are byte-identical between repeats,
-as are the full-precision metric records. Calibration remains independent of target spectra and
-labels. The [reproduction record](results/calibrated_recovery_reproduction.json) contains all 54
-seed-level values, the 18 setting means, the repeated-array hashes and source comparison.
-
-| Reproduction environment | Value |
-|---|---|
-| Python | 3.12.13 |
-| NumPy | 1.26.4 |
-| SciPy | 1.17.1 |
-| NumPy / SciPy BLAS | OpenBLAS 0.3.23.dev / 0.3.30 |
-| CPU and OS | Intel Core m3-7Y32, x86-64, macOS 13.7.8 |
-| OMP / OpenBLAS / MKL thread settings | 1 / 1 / 1 |
+The unchanged probe reproduces the published recovery ranges across all 18 settings. Two reruns
+of the 12 settings with at least 250 families are identical in every saved array and metric.
+The [reproduction record](results/calibrated_recovery_reproduction.json) holds all 54 seed-level
+values, the 18 setting means, the array hashes and the environment.
 
 ## Detection Result
 

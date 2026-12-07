@@ -6,47 +6,38 @@
 
 **Can hazardous materials be detected from noisy optical spectra?** A spectrum records light intensity
 across wavelengths. This project simulates spectra of hazardous and benign materials, compares their
-distributions, and follows the evidence through time.
+distributions, and follows the evidence through time. This repository is a public reconstruction of
+research I conducted during my mandatory military service, using only synthetic optical spectra.
 
 ## What was built
 
 A physics-based Monte Carlo simulator draws concentrations, mixtures and measurement conditions to
-produce sequences of optical spectra. Wasserstein discriminant analysis learns a projection to
-emphasize differences between hazardous and benign training distributions. Entropic optimal transport matches those
-distributions to construct a score for each new spectrum. A hidden Markov filter tracks target
-presence with fixed transition probabilities, then calibrated thresholds produce HOLD, RESCAN or
-CONFIRM recommendations.
+produce sequences of optical spectra. Wasserstein discriminant analysis finds where hazardous and
+benign spectra differ most through a projection of their indicators and a spectral score. Entropic
+optimal transport scores the difference, and a hidden Markov filter tracks its persistence over
+time with fixed transition probabilities. Calibrated thresholds produce HOLD, RESCAN or CONFIRM
+recommendations.
 
 ![Optical inference: synthetic spectra → eight indicators and a spectral score → Wasserstein discriminant projection → transport score → fixed-transition hidden Markov filter → calibrated recommendations.](docs/figures/optical-inference.svg)
 
-The filter also predicts the **expected number of future active frames, including re-entry**.
-This is not an estimate of uninterrupted hazard duration.
-
 ## What was found
 
-On the shared test sets of the primary and episode benchmarks, **every arm reached an AUROC of only
-0.52–0.56, rounded to two decimal places: no method separated hazardous and benign materials well.**
-AUROC measures ranking discrimination; 0.5 is chance ranking and 1 is perfect ranking.
+On held-out data, every tested method reached an AUROC of only 0.52–0.56, so none separated hazardous
+and benign materials well. AUROC is the probability that a randomly chosen hazardous sequence scores
+above a randomly chosen benign one; 0.5 is chance and 1 is perfect.
 
 The full method had no demonstrated AUROC advantage over versions without the transport score,
 without the discriminant projection or without Markov switching, nor over a simple sum of per-frame
 generalized likelihood-ratio scores, which compare spectral fits with and without target templates.
-The version **without the transport score retains Wasserstein
-discriminant analysis**. All timing-capable methods detected the same one of 98 eligible episodes.
+In simulated episodes with a known onset, only one of 98 was confirmed within its time window, the
+same one for every method that reports timing.
 
 A separate simulation study recovered the strength ratio of two spectral bands of a material known
-to be present. Averaged over three seeds, the slope ranged from 0.974 to 0.985 and the
-root-mean-square error from 0.126 to 0.178 across all 18 settings: two calibration grades, three
-fixed biases and 150, 250 or 400 families. Each seed passed the recovery and shortcut checks;
-the verdict counts only settings with at least 250 families, where the wrong-family control has
-enough power. Its tested detectors without
-privileged knowledge did not reach 95% detection power. An interferent is another material with an
-overlapping spectral contribution. An oracle given the true per-sample
-interferent reached 95% power at dose 0.30; this does not show what a detector without that knowledge
-could achieve.
+to be present. Detection in the same data failed when another material's spectrum had nearly the
+same shape as the target's: none of the tested detectors reached 95% power, and only an oracle that
+knew that material's contribution in each sample did. See the [case study](docs/CASE_STUDY.md).
 
 The [results appendix](docs/OPERATIONAL_BENCHMARK.md) contains the tables, uncertainty and limits.
-The [case study](docs/CASE_STUDY.md) explains the separate parameter-recovery experiment.
 
 ## Run it
 
@@ -82,7 +73,5 @@ from its public aggregate alone.
   [unchanged machine-readable results](docs/results/operational_benchmark.json).
 - [Code map](docs/ARCHITECTURE.md): the main runner, original alarm/reporting workflow and separate
   case-study implementation.
-
-This repository is a public reconstruction of research I conducted during my mandatory military service, using only synthetic optical spectra.
 
 [Repository scope](docs/SCOPE.md) · [Apache-2.0 license](LICENSE) · [Notice](NOTICE)
