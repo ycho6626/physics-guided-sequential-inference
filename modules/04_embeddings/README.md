@@ -3,6 +3,11 @@
 ## Purpose
 Module 04 learns a deterministic supervised low-dimensional embedding of the 8D indicator space from Module 02, aligned with Module 03 regime structure (`trusted`, `ambiguous`, `degraded`, `high_risk`).
 
+## Non-goals
+- Unsupervised manifold discovery without regime alignment.
+- End-to-end classification that replaces the regime definitions.
+- Online or continual learning; training is offline.
+
 ## Input Contract
 `semgen embeddings` consumes:
 - `indicators.parquet` (required: `sample_id`, `x`; preserves `label`, `sequence_id`, `scenario_id`, `timestamp` when present)

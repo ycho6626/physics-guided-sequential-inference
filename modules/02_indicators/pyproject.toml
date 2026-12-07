@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "semgen-indicators"
 version = "0.1.0"
 description = "Module 02 indicators extraction for semgen"
-readme = "prd/README.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.26",

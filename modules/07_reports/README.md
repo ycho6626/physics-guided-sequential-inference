@@ -3,6 +3,11 @@
 ## Purpose
 Module 07 renders deterministic, grounded reports from finalized upstream artifacts. It is strictly downstream and does not modify or infer policy decisions.
 
+## Non-goals
+- Recomputing or overriding policy decisions.
+- Free-form speculative narrative generation.
+- Inferring information beyond the supplied fields.
+
 ## Rendering Policy
 Default implementation is template-first and offline:
 - no network calls
@@ -45,9 +50,9 @@ PYTHONPATH=src python -m semgen reports \
 
 ## Output Artifacts
 `--out <dir>` writes:
-- `report_operator.md`
-- `report_commander.md`
-- `report_audit.json`
+- `report_operator.md`: concise detection summary.
+- `report_commander.md`: fuller review summary; the filename is retained for compatibility.
+- `report_audit.json`: machine-readable audit record.
 - `config_snapshot.yaml`
 - `reports_manifest.json`
 

@@ -3,6 +3,11 @@
 ## Purpose
 Module 03 defines risk regimes and risk scores in 8D indicator space from Module 02 outputs. It provides deterministic, auditable regime boundaries and per-sample assignments for reliability analysis.
 
+## Non-goals
+- Time-series modeling or persistence estimation.
+- Dimensionality reduction for visualization.
+- Direct action recommendations; the policy implementation handles those separately.
+
 ## Regime Semantics
 The module assigns one label per sample:
 - `trusted`

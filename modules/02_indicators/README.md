@@ -3,6 +3,11 @@
 ## Purpose
 Module 02 performs deterministic indicator extraction from optical spectra into the canonical 8D indicator vector space used downstream for regime/stability logic.
 
+## Non-goals
+- Learned feature extraction; the embedding implementation handles that separately.
+- Classifying materials; extraction preserves the supplied hazardous/benign label.
+- Real-time streaming integration.
+
 ## Indicator Definitions (Fixed Order)
 1. `snr`: signal-to-noise estimate from configured signal/noise statistics.
 2. `clipping_fraction`: fraction of wavelengths at configured clipping bounds.

@@ -3,6 +3,21 @@
 ## Purpose
 Module 05 performs deterministic HMM-based alarm stability modeling over time-ordered risk-regime observations. It outputs per-timestep state posteriors, confirmable-state probability, persistence estimates, and stability grades for downstream decision policy.
 
+## Original persistence definition
+The default hidden states are `trusted`, `ambiguous`, `degraded` and `high_risk`. A configured
+confirmable set usually contains `trusted`, or `trusted` and `ambiguous`. Persistence is the
+expected remaining time in that set before first exit, weighted by the current state posterior.
+It does not count later re-entry. The [algorithm reference](prd/algorithms.md#5-persistence--dwell-time-estimation)
+gives the calculation and the requirement that expected exit time be finite.
+
+This original alarm quantity differs from the main method's
+[expected future active-frame count](../../TECHNICAL_OVERVIEW.md#5-track-target-presence-with-fixed-transitions).
+
+## Non-goals
+- Unconstrained deep sequence models as the primary method.
+- Online learning or real-time execution guarantees.
+- Direct HOLD, RESCAN or CONFIRM recommendations; the policy implementation produces those.
+
 ## Input Contract
 Required input:
 - `regime_scores.parquet` with:
@@ -117,6 +132,10 @@ training and presentation-only settings remain live configuration.
 
 Apply never writes `hmm_model/` artifacts.
 
+The original [diagnostics specification](prd/diagnostics.md) also calls for transition-matrix
+plots and dwell-time distributions; these are diagnostic requirements, not additional files
+promised by the fit/apply commands above.
+
 ## Stability Outputs
 `stability.parquet` contains:
 - `sequence_id`
@@ -160,7 +179,6 @@ PYTHONPATH=src pytest -q -m slow
 
 ## Authoritative Specs
 See:
-- `modules/05_stability/prd/README.md`
 - `modules/05_stability/prd/interfaces.md`
 - `modules/05_stability/prd/algorithms.md`
 - `modules/05_stability/prd/configs.md`

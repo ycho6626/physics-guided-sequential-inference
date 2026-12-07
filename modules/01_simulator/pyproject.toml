@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "semgen-simulator"
 version = "0.1.0"
 description = "Module 01 Simulator for semgen"
-readme = "prd/README.md"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=1.26",

@@ -12,6 +12,11 @@ Module 01 provides a Monte Carlo optical spectrum simulator for hazardous-materi
 - Optional clipping/saturation.
 - Optional multi-component mixtures.
 
+## Non-goals
+- Reproducing a specific fielded sensor's proprietary transfer function.
+- High-fidelity computational fluid dynamics or radiative transfer modeling.
+- Real-time embedded optimization or ingestion from real devices.
+
 ## Configuration and Validation
 - Default config example: `configs/simulator.yaml`
 - Schema: `configs/schema/simulator.schema.json`

@@ -10,6 +10,26 @@ The main implementation is
 The commands below also retain the original alarm/reporting workflow and its calibration,
 baselines, ablations, stress tests and diagnostics. Those are separate from the main benchmark.
 
+## Original evaluation aims and references
+The original alarm experiments test flicker suppression, persistence estimates, robustness to
+illumination/weather/noise/mixture shifts, and reduced interruptions as a proxy for operator
+workload. These are questions to test, not claims of success. The separate
+[operational benchmark](prd/operational_architecture.md) uses sequence-level endpoints and does
+not replace the original alarm acceptance criteria.
+
+The detailed references remain available:
+- [Baselines](prd/baselines.md) and [ablations](prd/ablations.md).
+- [Evaluation protocol](prd/evaluation_protocol.md) and [datasets and splits](prd/datasets_and_splits.md).
+- [Metrics and plots](prd/metrics_and_plots.md), [reporting and figures](prd/reporting_and_figures.md),
+  and [acceptance criteria](prd/acceptance_criteria.md).
+
+Experiment configurations live in `configs/`, orchestration scripts in `scripts/`, and detailed
+specifications in `prd/`. Commands write to the chosen output directory; generated runs are
+ignored by Git. The output lists below cover event ROC/precision-recall curves, toggle-rate curves,
+persistence calibration, stress plots and manifests recording configurations, data, code, seeds
+and metrics. The original design also allowed later real-measurement calibration or verification;
+that is not part of the delivered synthetic studies.
+
 ## Current scientific status
 - The separate [operational benchmark](../docs/OPERATIONAL_BENCHMARK.md) implements WDA,
   decision-bearing OT, filtering and calibrated policy. Neither evaluated population demonstrated

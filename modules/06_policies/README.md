@@ -3,6 +3,11 @@
 ## Purpose
 Module 06 converts `stability.parquet` outputs into deterministic, auditable policy actions. This is a rule-engine decision layer, not a learned model.
 
+## Non-goals
+- Learned policy optimization or reinforcement learning.
+- Autonomous irreversible actions.
+- Sensor control or hardware actuation.
+
 ## Policy Semantics
 Actions are emitted in strict evaluation order:
 1. safety vetoes
@@ -15,9 +20,9 @@ To suppress action flicker, policy evaluation is sequence-local and stateful: hy
 Reason codes are deterministic and audit-oriented, explaining veto, confirm, rescan, hold, and cooldown outcomes for each row.
 
 Action values:
-- `HOLD`
-- `RESCAN`
-- `CONFIRM`
+- `HOLD`: suppress or defer an unstable alarm.
+- `RESCAN`: recommend an additional measurement.
+- `CONFIRM`: escalate a stable alarm for human review.
 
 Optional output field:
 - `priority` (`HIGH|MEDIUM|LOW` when enabled)
