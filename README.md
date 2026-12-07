@@ -12,11 +12,12 @@ research I conducted during my mandatory military service, using only synthetic 
 ## What was built
 
 A physics-based Monte Carlo simulator draws concentrations, mixtures and measurement conditions to
-produce sequences of optical spectra. Wasserstein discriminant analysis finds where hazardous and
-benign spectra differ most through a projection of their indicators and a spectral score. Entropic
-optimal transport scores the difference, and a hidden Markov filter tracks its persistence over
-time with fixed transition probabilities. Calibrated thresholds produce HOLD, RESCAN or CONFIRM
-recommendations.
+produce sequences of optical spectra. Eight indicators summarize the signal quality and shape of
+each spectrum, and a generalized likelihood-ratio score measures how much adding two target
+templates improves the fit. Wasserstein discriminant analysis projects these nine values to find
+where hazardous and benign spectra differ most, entropic optimal transport scores the difference,
+and a hidden Markov filter with fixed transition probabilities tracks its persistence over time.
+Calibrated thresholds produce HOLD, RESCAN or CONFIRM recommendations.
 
 ![Optical inference: synthetic spectra → eight indicators and a spectral score → Wasserstein discriminant projection → transport score → fixed-transition hidden Markov filter → calibrated recommendations.](docs/figures/optical-inference.svg)
 
@@ -27,8 +28,8 @@ and benign materials well. AUROC is the probability that a randomly chosen hazar
 above a randomly chosen benign one; 0.5 is chance and 1 is perfect.
 
 The full method had no demonstrated AUROC advantage over versions without the transport score,
-without the discriminant projection or without Markov switching, nor over a simple sum of per-frame
-generalized likelihood-ratio scores, which compare spectral fits with and without target templates.
+without the discriminant projection or without Markov switching, nor over simply summing the
+likelihood-ratio score across frames.
 In simulated episodes with a known onset, only one of 98 was confirmed within its time window, the
 same one for every method that reports timing.
 
@@ -48,9 +49,9 @@ Use Python 3.11 or 3.12 and a Unix-like shell:
 ./scripts/run_demo.sh
 ```
 
-The default runs the full inference chain on a small authored fixture and writes scores, fitted
+The default runs the full inference chain on a small built-in test set and writes scores, fitted
 models, calibration and summaries to `runs/demo-primary/`.
-It checks execution, not the published benchmark result.
+It shows the method running but does not reproduce the published result.
 
 ```bash
 ./scripts/run_demo.sh --episode --out runs/demo-episode
@@ -59,7 +60,7 @@ It checks execution, not the published benchmark result.
 ```
 
 Choose a fresh output directory for each run; existing results are never removed. The episode demo
-adds onset and duration truth. The legacy demo retains the original alarm workflow; its report
+adds known onset times and durations. The legacy demo retains the original alarm workflow; its report
 commands remain available in the [code map](docs/ARCHITECTURE.md#original-alarm-and-reporting-workflow).
 The test script runs the routine suite; the [appendix](docs/OPERATIONAL_BENCHMARK.md#reproduction-and-provenance)
 also gives the full-suite commands and explains why the historical benchmark cannot be reproduced
@@ -70,7 +71,7 @@ from its public aggregate alone.
 - [Technical note](TECHNICAL_OVERVIEW.md): intuition, equations and purpose for each stage, followed
   by the controls and validation work.
 - [Results appendix](docs/OPERATIONAL_BENCHMARK.md): primary and episode tables, provenance and limits;
-  [unchanged machine-readable results](docs/results/operational_benchmark.json).
+  [machine-readable results](docs/results/operational_benchmark.json).
 - [Code map](docs/ARCHITECTURE.md): the main runner, original alarm/reporting workflow and separate
   case-study implementation.
 

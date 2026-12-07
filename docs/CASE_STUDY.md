@@ -43,9 +43,7 @@ Detection used one global critical level derived from analyte-absent data at `al
 
 This is a feasibility-level negative over the tested detector class, not a proof that every detector must fail.
 
-The unchanged detection probe was also rerun on December 7, 2026 and reproduced the oracle's
-`C95 = 0.30`; none of the three tested detectors without privileged knowledge reached 95% power
-at the tested doses.
+A rerun of the detection probe reproduced the oracle's `C95 = 0.30`.
 
 ## Scientific Conclusion
 
