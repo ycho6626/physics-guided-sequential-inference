@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 dependencies = [
   "numpy==1.26.4",
   "pandas>=2.2",
-  "pyarrow>=15",
+  "pyarrow>=15,<26", # PyArrow 26 requires NumPy 2; this stack uses NumPy 1.x.
   "PyYAML>=6.0",
   "jsonschema>=4.21",
   "matplotlib>=3.8",
