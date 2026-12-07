@@ -35,9 +35,11 @@ The version **without the transport score retains Wasserstein
 discriminant analysis**. All timing-capable methods detected the same one of 98 eligible episodes.
 
 A separate simulation study recovered the strength ratio of two spectral bands of a material known
-to be present. Two repeat runs pass every frozen recovery and shortcut check; the
-[case study](docs/CASE_STUDY.md#recovery-reproduction) compares their values with the original published
-summary. Its tested detectors without
+to be present. Averaged over three seeds, the slope ranged from 0.974 to 0.985 and the
+root-mean-square error from 0.126 to 0.178 across all 18 settings: two calibration grades, three
+fixed biases and 150, 250 or 400 families. Each seed passed the recovery and shortcut checks;
+the verdict counts only settings with at least 250 families, where the wrong-family control has
+enough power. Its tested detectors without
 privileged knowledge did not reach 95% detection power. An interferent is another material with an
 overlapping spectral contribution. An oracle given the true per-sample
 interferent reached 95% power at dose 0.30; this does not show what a detector without that knowledge

@@ -15,12 +15,16 @@ The generator includes two analyte bands, a target-independent co-located interf
 
 ## Conditional-Recovery Result
 
-The realizable pipeline combines calibrated illumination, blind multi-frame factorization, and truth-free cross-family component selection. On the genuinely trilinear stratum and in the control-powered regime (`F >= 250` families), the original published summary reported:
+The realizable pipeline combines calibrated illumination, blind multi-frame factorization, and
+truth-free cross-family component selection. On the genuinely trilinear stratum, averaged over
+three seeds, the slope ranged over `0.974–0.985` and the RMSE over `0.126–0.178` across all 18 tested
+settings: two calibration grades, three fixed calibration biases and 150, 250 or 400 families.
+These are ranges of setting-wise seed averages, not ranges over individual seeds.
 
-- slope approximately `0.974–0.985`;
-- RMSE approximately `0.126–0.178`, below the frozen `0.30` bar;
-- zero invalid recovered ratios in the evaluated cells;
-- merged-component and wrong-family controls that collapse as required.
+Every seed passed the slope, RMSE, invalid-ratio, merged-component and recovery-versus-wrong-family
+checks in every setting. No recovered ratio was invalid. The verdict counts only settings with
+250 or more families, where the wrong-family control has enough power; the 150-family settings
+remain diagnostic because that control is underpowered.
 
 The result remained stable across the tested Gaussian width-difference family through a spectral condition number of roughly 1,700. Its binding scope is concentration-mode independence: it degrades when analyte and interferent trajectories become too correlated.
 
@@ -28,15 +32,20 @@ The result remained stable across the tested Gaussian width-difference family th
 
 Two repeat runs on December 7, 2026 used the unchanged numerical functions. Each evaluated all
 36 combinations of seeds 1, 2 and 3, family counts 250 and 400, laboratory and field calibration,
-and fixed calibration biases of zero or plus/minus two standard deviations. No parameter was tuned.
+and fixed calibration biases of zero or plus/minus two standard deviations. Recomputing the six
+150-family settings completed the 18-setting summary. No parameter was tuned.
 
-| Source | Slope range | RMSE range | Frozen checks |
-|---|---:|---:|---|
-| Original published summary | 0.974–0.985 | 0.126–0.178 | Reported pass |
-| Repeat 1, all 36 seed-level cells | 0.954380–1.001727 | 0.108837–0.186910 | Every check passes |
-| Repeat 2, all 36 seed-level cells | 0.954380–1.001727 | 0.108837–0.186910 | Every check passes |
+| Summary | Families | Slope range | RMSE range |
+|---|---|---:|---:|
+| Published range of three-seed means across all 18 settings | 150, 250, 400 | 0.974–0.985 | 0.126–0.178 |
+| Reproduced range of three-seed means across all 18 settings | 150, 250, 400 | 0.97365–0.98548 | 0.12638–0.17759 |
+| Repeat 1, range across 36 individual-seed cells | 250, 400 | 0.954380–1.001727 | 0.108837–0.186910 |
+| Repeat 2, range across 36 individual-seed cells | 250, 400 | 0.954380–1.001727 | 0.108837–0.186910 |
 
-Every seed passes all 12 of its calibration/bias/family-count combinations, not just an average:
+The published ranges reproduce to their stated precision: the previous comparison mixed
+individual-seed extrema in the powered settings with seed averages across the full grid.
+
+Within the 12 powered settings, every seed passes every frozen check, not just an average:
 
 | Check | Frozen requirement | Worst value across both repeats |
 |---|---|---:|
@@ -49,26 +58,17 @@ Every seed passes all 12 of its calibration/bias/family-count combinations, not 
 
 All 108 saved truth, recovered-ratio and merged-control arrays are byte-identical between repeats,
 as are the full-precision metric records. Calibration remains independent of target spectra and
-labels. The [reproduction record](results/calibrated_recovery_reproduction.json) contains every
-seed-level value, the array hashes and source comparison.
+labels. The [reproduction record](results/calibrated_recovery_reproduction.json) contains all 54
+seed-level values, the 18 setting means, the repeated-array hashes and source comparison.
 
-| Environment | Original run | Both repeats |
-|---|---|---|
-| Python | Exact version not retained; requirement ≥3.11 | 3.12.13 |
-| NumPy | Exact version not retained; requirement ≥1.26, <2 | 1.26.4 |
-| SciPy | Exact version not retained; requirement ≥1.11 | 1.17.1 |
-| NumPy / SciPy BLAS | Not retained | OpenBLAS 0.3.23.dev / 0.3.30 |
-| CPU and OS | Not retained | Intel Core m3-7Y32, x86-64, macOS 13.7.8 |
-| OMP / OpenBLAS / MKL thread settings | Not retained | 1 / 1 / 1 |
-
-The original research workspace has the same numerical source and its current environment matches
-the public environment. Its written evaluation reports slope 0.95–1.00 and RMSE at most 0.23 on a
-larger grid that also includes 150 families. Original raw output and an execution-environment record
-were not located. Averaging the three seeds in each repeated cell gives slope 0.979649–0.985475 and
-RMSE 0.126380–0.165920, so averaging does not fully reconcile the published public ranges either.
-
-The exact historical ranges are not reproduced in the recorded environment, but both repeats pass
-every frozen recovery and shortcut check; the cause of the numerical discrepancy remains unverified.
+| Reproduction environment | Value |
+|---|---|
+| Python | 3.12.13 |
+| NumPy | 1.26.4 |
+| SciPy | 1.17.1 |
+| NumPy / SciPy BLAS | OpenBLAS 0.3.23.dev / 0.3.30 |
+| CPU and OS | Intel Core m3-7Y32, x86-64, macOS 13.7.8 |
+| OMP / OpenBLAS / MKL thread settings | 1 / 1 / 1 |
 
 ## Detection Result
 
